@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Text } from "react-native";
+import { ActivityIndicator, Text } from "react-native";
+import SwipeableList from "./SwipeableList";
 
 export default function Planets() {
   const [planets, setPlanets] = useState([]);
@@ -31,10 +32,10 @@ export default function Planets() {
   if (error) return <Text>Could not load planets. {error}</Text>;
 
   return (
-    <FlatList
-      data={planets}
-      keyExtractor={(item) => item.url}
-      renderItem={({ item }) => <Text>{item.name}</Text>}
+    <SwipeableList
+      items={planets}
+      getKey={(item) => item.url}
+      getText={(item) => item.name}
     />
   );
 }

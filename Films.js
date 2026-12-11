@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Text } from "react-native";
+import { ActivityIndicator, Text } from "react-native";
+import SwipeableList from "./SwipeableList";
 
 export default function Films() {
   const [films, setFilms] = useState([]);
@@ -31,10 +32,10 @@ export default function Films() {
   if (error) return <Text>Could not load films. {error}</Text>;
 
   return (
-    <FlatList
-      data={films}
-      keyExtractor={(item) => item.uid}
-      renderItem={({ item }) => <Text>{item.properties.title}</Text>}
+    <SwipeableList
+      items={films}
+      getKey={(item) => item.uid}
+      getText={(item) => item.properties.title}
     />
   );
 }
