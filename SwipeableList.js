@@ -1,14 +1,38 @@
-import { useState } from "react";
-import { Button, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  Animated,
+  Button,
+  Modal,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import SwipeableItem from "./SwipeableItem";
 
 export default function SwipeableList({ items, getKey, getText }) {
   const [selectedText, setSelectedText] = useState(null);
   const closeModal = () => setSelectedText(null);
 
+  // Chapter 25 - Fade-in animation
+  const [opacity] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    const fadeIn = Animated.timing(opacity, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    });
+
+    fadeIn.start();
+
+    return () => fadeIn.stop();
+  }, [opacity]);
+
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.container}>
+      <Animated.ScrollView
+        style={[styles.container, { opacity }]}
+      >
         {items.map((item) => (
           <SwipeableItem
             key={getKey(item)}
@@ -16,7 +40,8 @@ export default function SwipeableList({ items, getKey, getText }) {
             onSwipe={() => setSelectedText(getText(item))}
           />
         ))}
-      </ScrollView>
+      </Animated.ScrollView>
+
       <Modal
         visible={selectedText !== null}
         transparent
@@ -35,7 +60,9 @@ export default function SwipeableList({ items, getKey, getText }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: {
+    flex: 1,
+  },
   backdrop: {
     flex: 1,
     justifyContent: "center",
@@ -50,5 +77,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#fff",
   },
-  text: { marginBottom: 16, fontSize: 18, color: "#111" },
+  text: {
+    marginBottom: 16,
+    fontSize: 18,
+    color: "#111",
+  },
 });
