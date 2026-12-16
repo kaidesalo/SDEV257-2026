@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNetInfo } from "@react-native-community/netinfo";
 import { NavigationContainer } from "@react-navigation/native";
 import { createDrawerNavigator } from "@react-navigation/drawer";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -50,6 +51,12 @@ function LazyBanner() {
 }
 
 function SearchableScreen({ children }) {
+  // Detect network connection and internet accessibility
+  const { isConnected, isInternetReachable } = useNetInfo();
+
+  const offline =
+    isConnected === false || isInternetReachable === false;
+
   const [searchTerm, setSearchTerm] = useState("");
   const [submittedTerm, setSubmittedTerm] = useState(null);
 
@@ -66,8 +73,8 @@ function SearchableScreen({ children }) {
 
   return (
     <View style={styles.screen}>
-      {/* Lazy-loaded image */}
-      <LazyBanner />
+      {/* Only load the remote image when online */}
+      {!offline && <LazyBanner />}
 
       <View style={styles.searchBar}>
         <TextInput
@@ -87,7 +94,28 @@ function SearchableScreen({ children }) {
         />
       </View>
 
-      <View style={styles.content}>{children}</View>
+      {/* Network connection detection */}
+      <View style={styles.content}>
+        {offline ? (
+          <View
+            style={styles.notice}
+            accessibilityRole="alert"
+          >
+            <Text style={styles.dialogTitle}>
+              {isConnected === false
+                ? "No network connection"
+                : "No internet access"}
+            </Text>
+
+            <Text style={styles.dialogText}>
+              Check your Wi-Fi or mobile data. This list will
+              reload automatically when you're back online.
+            </Text>
+          </View>
+        ) : (
+          children
+        )}
+      </View>
 
       <Modal
         visible={submittedTerm !== null}
@@ -157,7 +185,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  // Chapter 26 - Image styles
+  // Image styles
   banner: {
     height: 100,
     backgroundColor: "#05070d",
@@ -176,6 +204,12 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "bold",
     letterSpacing: 3,
+  },
+
+  // Network error message styles
+  notice: {
+    padding: 24,
+    backgroundColor: "#fff",
   },
 
   searchBar: {
