@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Text } from "react-native";
 import SwipeableList from "./SwipeableList";
 
-export default function Starships() {
+export default function Starships({ query = "" }) {
   const [starships, setStarships] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,9 +31,12 @@ export default function Starships() {
   if (loading) return <ActivityIndicator />;
   if (error) return <Text>Could not load starships. {error}</Text>;
 
+  const matches = starships.filter(item => item.name.toLowerCase().includes(query));
+  if (!matches.length) return <Text style={{ padding: 16 }}>No matching starships.</Text>;
+
   return (
     <SwipeableList
-      items={starships}
+      items={matches}
       getKey={(item) => item.url}
       getText={(item) => item.name}
     />

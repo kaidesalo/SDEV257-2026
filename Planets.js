@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Text } from "react-native";
 import SwipeableList from "./SwipeableList";
 
-export default function Planets() {
+export default function Planets({ query = "" }) {
   const [planets, setPlanets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,9 +31,12 @@ export default function Planets() {
   if (loading) return <ActivityIndicator />;
   if (error) return <Text>Could not load planets. {error}</Text>;
 
+  const matches = planets.filter(item => item.name.toLowerCase().includes(query));
+  if (!matches.length) return <Text style={{ padding: 16 }}>No matching planets.</Text>;
+
   return (
     <SwipeableList
-      items={planets}
+      items={matches}
       getKey={(item) => item.url}
       getText={(item) => item.name}
     />

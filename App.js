@@ -7,7 +7,6 @@ import {
   Button,
   Image,
   Keyboard,
-  Modal,
   Platform,
   StyleSheet,
   Text,
@@ -58,18 +57,6 @@ function SearchableScreen({ children }) {
     isConnected === false || isInternetReachable === false;
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [submittedTerm, setSubmittedTerm] = useState(null);
-
-  function submitSearch() {
-    if (!searchTerm.trim()) return;
-
-    Keyboard.dismiss();
-    setSubmittedTerm(searchTerm);
-  }
-
-  function closeModal() {
-    setSubmittedTerm(null);
-  }
 
   return (
     <View style={styles.screen}>
@@ -84,13 +71,13 @@ function SearchableScreen({ children }) {
           value={searchTerm}
           onChangeText={setSearchTerm}
           returnKeyType="search"
-          onSubmitEditing={submitSearch}
+          onSubmitEditing={Keyboard.dismiss}
         />
 
         <Button
-          title="Search"
-          onPress={submitSearch}
-          disabled={!searchTerm.trim()}
+          title="Clear"
+          onPress={() => setSearchTerm("")}
+          disabled={!searchTerm}
         />
       </View>
 
@@ -113,30 +100,10 @@ function SearchableScreen({ children }) {
             </Text>
           </View>
         ) : (
-          children
+          children(searchTerm.trim().toLowerCase())
         )}
       </View>
 
-      <Modal
-        visible={submittedTerm !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={closeModal}
-      >
-        <View style={styles.backdrop}>
-          <View style={styles.dialog}>
-            <Text style={styles.dialogTitle}>
-              You searched for
-            </Text>
-
-            <Text style={styles.dialogText}>
-              {submittedTerm}
-            </Text>
-
-            <Button title="Close" onPress={closeModal} />
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -145,7 +112,7 @@ function withSearch(Screen) {
   return function ScreenWithSearch(props) {
     return (
       <SearchableScreen>
-        <Screen {...props} />
+        {(query) => <Screen {...props} query={query} />}
       </SearchableScreen>
     );
   };
@@ -232,22 +199,6 @@ const styles = StyleSheet.create({
 
   content: {
     flex: 1,
-  },
-
-  backdrop: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-  },
-
-  dialog: {
-    width: "100%",
-    maxWidth: 360,
-    padding: 20,
-    borderRadius: 12,
-    backgroundColor: "#fff",
   },
 
   dialogTitle: {

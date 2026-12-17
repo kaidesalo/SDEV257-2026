@@ -14,14 +14,15 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 const Stack = createNativeStackNavigator();
 
 // Navigation between Films and Film Details
-export default function Films() {
+export default function Films({ query = "" }) {
   return (
     <Stack.Navigator>
       <Stack.Screen
         name="FilmList"
-        component={FilmList}
         options={{ headerShown: false }}
-      />
+      >
+        {(props) => <FilmList {...props} query={query} />}
+      </Stack.Screen>
 
       <Stack.Screen
         name="FilmDetails"
@@ -36,7 +37,7 @@ export default function Films() {
 }
 
 // Film List Screen
-function FilmList({ navigation }) {
+function FilmList({ navigation, query }) {
   const [films, setFilms] = useState(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -104,15 +105,19 @@ function FilmList({ navigation }) {
     );
   }
 
+  const matches = films.filter(item =>
+    item.properties.title.toLowerCase().includes(query)
+  );
+
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <Text style={styles.body}>
-        {films.length
+        {matches.length
           ? "Swipe left or tap a film for details."
           : "No films found."}
       </Text>
 
-      {films.map((item) => (
+      {matches.map((item) => (
         <FilmRow
           key={item.uid}
           film={item.properties}
